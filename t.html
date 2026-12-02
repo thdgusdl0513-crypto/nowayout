@@ -74,7 +74,8 @@ body{display:flex;align-items:center;justify-content:center;padding:18px}
 <script>
 function g(i){ return document.getElementById(i); }
 function p2(n){ return (n<10?'0':'')+n; }
-var id = (location.pathname.split('/').filter(Boolean).pop() || new URLSearchParams(location.search).get('id') || '').trim();
+var id = (new URLSearchParams(location.search).get('id') || '').trim();
+if (!id) { var seg = location.pathname.split('/').filter(Boolean).pop() || ''; if (seg && !/\.html?$/i.test(seg)) id = seg.trim(); }
 var D = null, off = 0, timer = 0;
 
 function hide(on, title, sub){

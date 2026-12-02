@@ -88,7 +88,7 @@ function ticketUrl(u){
   /* 구글 주소로 와도 이 사이트의 티켓 주소로 바꿉니다 */
   var t = String(u || '');
   var m = t.match(/[?&]pass=([^&#]+)/) || t.match(/\/t\/([^/?#]+)/);
-  return m ? (location.origin + '/t/' + m[1]) : t;
+  return m ? (location.origin + '/t.html?id=' + m[1]) : t;
 }
 async function call(path, data){
   const r = await fetch(path, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data) });
