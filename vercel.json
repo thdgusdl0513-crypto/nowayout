@@ -1,9 +1,6 @@
 {
   "cleanUrls": true,
   "rewrites": [
-    { "source": "/s/:tid/t/:id", "destination": "/t.html" },
-    { "source": "/s/:tid", "destination": "/index.html" },
-    { "source": "/s/:tid/", "destination": "/index.html" },
     { "source": "/t/:id", "destination": "/t.html" }
   ]
 }

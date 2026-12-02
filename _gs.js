@@ -1,7 +1,6 @@
 /* 구글 Apps Script 웹 앱으로 중계합니다.
-   선생님이 여러 분이면 TEACHERS 환경변수에 아래처럼 적습니다(한 줄 JSON).
-   [{"id":"1-7","label":"1학년 7반","url":"https://script.google.com/macros/s/.../exec","token":"연동암호"}, ...]
-   한 분만 쓰실 때는 GS_URL · GS_TOKEN 만 있어도 됩니다. */
+   Vercel 환경변수 GS_URL(웹 앱 주소) · GS_TOKEN(연동 암호) 두 개만 쓰면 됩니다.
+   이 값들은 서버 안에만 있고 학생 화면에는 보이지 않습니다. */
 
 function list() {
   const raw = (process.env.TEACHERS || '').trim();

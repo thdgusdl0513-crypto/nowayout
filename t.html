@@ -53,7 +53,6 @@ body{display:flex;align-items:center;justify-content:center;padding:18px}
 function g(i){ return document.getElementById(i); }
 function p2(n){ return (n<10?'0':'')+n; }
 var id = (location.pathname.split('/').filter(Boolean).pop() || new URLSearchParams(location.search).get('id') || '').trim();
-var TID = (function(){ var m = location.pathname.match(/\/s\/([^\/]+)\//); return m ? decodeURIComponent(m[1]) : (new URLSearchParams(location.search).get('t') || ''); })();
 var D = null, off = 0, timer = 0;
 
 function draw(){
@@ -81,7 +80,7 @@ function fail(t){
 (async function(){
   if(!id) return fail('주소가 올바르지 않습니다');
   try{
-    var r = await fetch('/api/pass?id='+encodeURIComponent(id)+(TID?'&t='+encodeURIComponent(TID):''), { cache:'no-store' });
+    var r = await fetch('/api/pass?id='+encodeURIComponent(id), { cache:'no-store' });
     var j = await r.json();
     if(!j || !j.ok) return fail((j && j.error) || '확인할 수 없음');
     D = j.pass; off = Date.now() - D.now;
