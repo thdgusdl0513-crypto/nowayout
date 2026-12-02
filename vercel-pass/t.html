@@ -40,6 +40,9 @@ body{display:flex;align-items:center;justify-content:center;padding:18px}
 .code{font-size:13px;color:#64748b;font-weight:800;letter-spacing:.14em}
 .tip{font-size:11.5px;color:#94a3b8;margin-top:8px;line-height:1.6}
 .gone{filter:grayscale(1);opacity:.72}
+.covic{text-align:center;font-size:54px;margin:18px 0 2px}
+.covt{text-align:center;font-size:24px;font-weight:900;color:#991b1b;margin:0}
+.covs{text-align:center;font-size:14.5px;font-weight:700;color:#64748b;margin:8px 0 2px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -48,10 +51,17 @@ body{display:flex;align-items:center;justify-content:center;padding:18px}
   <div class="hd"><div class="sc" id="sc"></div><h1 id="kd">조퇴증</h1></div>
   <div class="bd">
     <span class="st" id="stt">불러오는 중</span>
-    <p class="nm" id="nm"></p><p class="no" id="no"></p>
-    <div class="rw"><span>사유</span><b id="rs"></b></div>
-    <div class="rw"><span>유효 시간</span><b id="tm"></b></div>
-    <div class="rw"><span>담임</span><b id="tc"></b></div>
+    <div id="det">
+      <p class="nm" id="nm"></p><p class="no" id="no"></p>
+      <div class="rw"><span>사유</span><b id="rs"></b></div>
+      <div class="rw"><span>유효 시간</span><b id="tm"></b></div>
+      <div class="rw"><span>담임</span><b id="tc"></b></div>
+    </div>
+    <div id="cov" style="display:none">
+      <div class="covic">🚫</div>
+      <p class="covt" id="covt">사용할 수 없습니다</p>
+      <p class="covs" id="covs"></p>
+    </div>
     <div class="clk" id="ck">--:--:--</div>
     <div style="text-align:center"><span class="live"><i></i> 실시간</span></div><div class="left" id="lf"></div>
     <div class="track"><div class="fill" id="fl"></div></div>
@@ -67,19 +77,31 @@ function p2(n){ return (n<10?'0':'')+n; }
 var id = (location.pathname.split('/').filter(Boolean).pop() || new URLSearchParams(location.search).get('id') || '').trim();
 var D = null, off = 0, timer = 0;
 
+function hide(on, title, sub){
+  g('det').style.display = on ? 'none' : '';
+  g('cov').style.display = on ? '' : 'none';
+  if(on){ g('covt').textContent = title; g('covs').textContent = sub || ''; }
+}
 function draw(){
   if(!D) return;
   var now = Date.now() - off, d = new Date(now);
+  var KIND = (D.kind || '조퇴') + '증';
   var hhmmss = p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds());
   g('ck').textContent = hhmmss;
   var wm = g('wm'); if (wm) { var one = hhmmss + ' · ' + (D.name||'') + ' '; var t = ''; for (var i=0;i<90;i++) t += one; wm.textContent = t; }
   var st=g('stt'), fl=g('fl'), lf=g('lf');
-  if(D.state==='신청'){ st.textContent='아직 승인 전'; st.className='st wait'; fl.style.width='100%'; lf.textContent='선생님이 승인하면 유효해집니다'; lf.className='left'; return; }
-  if(D.state==='거절'){ st.textContent='거절됨'; st.className='st bad'; fl.className='fill bad'; fl.style.width='0%'; lf.textContent='선생님이 승인하지 않았습니다'; lf.className='left bad'; g('t').className='t gone'; return; }
-  if(D.voided){ st.textContent='취소된 조퇴증'; st.className='st bad'; fl.className='fill bad'; fl.style.width='0%'; lf.textContent='선생님이 취소했습니다'; lf.className='left bad'; g('t').className='t gone'; return; }
-  if(D.s && now < D.s){ st.textContent='아직 시작 전'; st.className='st wait'; fl.style.width='100%'; lf.textContent=Math.ceil((D.s-now)/60000)+'분 뒤부터 유효'; lf.className='left'; return; }
-  if(D.e && now > D.e){ st.textContent='만료됨'; st.className='st bad'; fl.className='fill bad'; fl.style.width='0%'; lf.textContent='사용 시간이 지났습니다'; lf.className='left bad'; g('t').className='t gone'; return; }
-  st.textContent='유효함'; st.className='st'; g('t').className='t';
+  if(D.state==='신청'){ st.textContent='아직 승인 전'; st.className='st wait'; fl.style.width='100%'; lf.textContent=''; lf.className='left';
+    hide(true, KIND+'을 사용할 수 없습니다', '아직 선생님이 승인하지 않았습니다.\n승인되면 이 화면에 바로 나옵니다.'); return; }
+  if(D.state==='거절'){ st.textContent='거절됨'; st.className='st bad'; fl.className='fill bad'; fl.style.width='0%'; lf.textContent=''; lf.className='left bad'; g('t').className='t gone';
+    hide(true, KIND+'을 사용할 수 없습니다', '선생님이 승인하지 않았습니다.'); return; }
+  if(D.voided){ st.textContent='취소됨'; st.className='st bad'; fl.className='fill bad'; fl.style.width='0%'; lf.textContent=''; lf.className='left bad'; g('t').className='t gone';
+    hide(true, KIND+'을 사용할 수 없습니다', '선생님이 취소했습니다.'); return; }
+  if(D.s && now < D.s){ st.textContent='아직 시작 전'; st.className='st wait'; fl.style.width='100%';
+    lf.textContent=Math.ceil((D.s-now)/60000)+'분 뒤부터 쓸 수 있어요'; lf.className='left';
+    hide(true, KIND+'을 사용할 수 없습니다', (D.start||'')+'부터 쓸 수 있습니다.\n시간이 되면 저절로 바뀝니다.'); return; }
+  if(D.e && now > D.e){ st.textContent='만료됨'; st.className='st bad'; fl.className='fill bad'; fl.style.width='0%'; lf.textContent=''; lf.className='left bad'; g('t').className='t gone';
+    hide(true, KIND+'을 사용할 수 없습니다', '사용 시간('+(D.start||'')+(D.end?' ~ '+D.end:'')+')이 지났습니다.'); return; }
+  st.textContent='유효함'; st.className='st'; g('t').className='t'; hide(false);
   var span=(D.e&&D.s)?(D.e-D.s):0, left=D.e?(D.e-now):0;
   fl.className='fill'; fl.style.width = span ? Math.max(2, Math.min(100, left/span*100))+'%' : '100%';
   var m = Math.ceil(left/60000);
