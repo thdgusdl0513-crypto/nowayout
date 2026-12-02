@@ -84,6 +84,12 @@ button.sub{width:100%;margin-top:12px;padding:12px;border:1.5px solid #dbe3ec;bo
 var kind = '조퇴';
 function g(i){ return document.getElementById(i); }
 function esc(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function ticketUrl(u){
+  /* 구글 주소로 와도 이 사이트의 티켓 주소로 바꿉니다 */
+  var t = String(u || '');
+  var m = t.match(/[?&]pass=([^&#]+)/) || t.match(/\/t\/([^/?#]+)/);
+  return m ? (location.origin + '/t/' + m[1]) : t;
+}
 async function call(path, data){
   const r = await fetch(path, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data) });
   const t = await r.text();
@@ -107,7 +113,7 @@ g('go').onclick = async function(){
       g('c').innerHTML = '<div class="done"><div class="ic">📨</div><h2>신청했습니다</h2>'
         + '<p class="s">선생님이 승인하면 아래 버튼으로 바로 열 수 있어요.<br>교실에서 기다려 주세요.</p>'
         + '<div class="code">내 확인번호 ' + esc(r.code||cd) + '</div>'
-        + (r.url ? '<a class="go" href="'+r.url+'">내 ' + kind + '증 열기</a>' : '')
+        + (r.url ? '<a class="go" href="'+ticketUrl(r.url)+'">내 ' + kind + '증 열기</a>' : '')
         + '<p class="s" style="margin-top:10px">이 화면을 닫아도 괜찮아요. 아래 <b>내 조퇴·외출 내역 보기</b>에서 학번·이름·확인번호로 다시 찾을 수 있습니다.</p></div>';
     } else { g('go').disabled=false; m.className='bad'; m.textContent=(r&&r.error)||'보내지 못했습니다. 다시 눌러 주세요.'; }
   } catch(e){ g('go').disabled=false; m.className='bad'; m.textContent='보내지 못했습니다: ' + (e && e.message ? e.message : '인터넷을 확인해 주세요.'); }
@@ -123,7 +129,7 @@ g('mgo').onclick = async function(){
       var tag = x.state==='발급' ? '<em class="ok">승인</em>' : x.state==='신청' ? '<em class="wait">대기</em>' : x.state==='거절' ? '<em class="no">거절</em>' : '<em class="no">취소</em>';
       var tm = (x.start||'') + (x.end ? ' ~ ' + x.end : '');
       return '<div class="it"><div><b>'+esc(x.date)+'</b> · '+esc(x.kind)+' '+tag+'<br><span>'+esc(x.reason||'')+(tm?' · '+esc(tm):'')+'</span></div>'
-        + (x.url ? '<a href="'+x.url+'">열기</a>' : '') + '</div>';
+        + (x.url ? '<a href="'+ticketUrl(x.url)+'">열기</a>' : '') + '</div>';
     }).join('');
     m.innerHTML = h;
   } catch(e){ m.className='bad'; m.innerHTML='찾지 못했습니다: ' + esc(e && e.message ? e.message : '인터넷을 확인해 주세요.'); }
