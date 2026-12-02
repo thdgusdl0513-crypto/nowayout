@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f2747">
+<title>조퇴 · 외출 신청</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef2f8;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR","Malgun Gothic",sans-serif;color:#0f2747;padding:18px}
+.c{max-width:420px;margin:0 auto;background:#fff;border-radius:22px;padding:22px 20px;box-shadow:0 10px 30px rgba(15,39,71,.12)}
+h1{font-size:22px;margin:0 0 4px;font-weight:900}p.s{margin:0 0 16px;color:#64748b;font-size:13px;line-height:1.6}
+.warn{background:#fff1f2;border:1.5px solid #fecdd3;color:#9f1239;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.7;margin:0 0 12px}
+.chk{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:800;color:#334155;margin:0 0 4px}
+.chk input{width:18px;height:18px;margin:0}
+label{display:block;font-size:13px;font-weight:800;margin:12px 0 5px;color:#334155}
+input,select,textarea{width:100%;font-size:16px;padding:11px 12px;border:1.5px solid #dbe3ec;border-radius:12px;background:#f8fafc;font-family:inherit}
+textarea{min-height:66px;resize:vertical}
+.row{display:flex;gap:10px}.row>div{flex:1}
+.kind{display:flex;gap:8px;margin-top:6px}
+.kind button{flex:1;padding:11px 0;border-radius:12px;border:1.5px solid #dbe3ec;background:#f8fafc;font-size:15px;font-weight:800;color:#64748b}
+.kind button.on{background:#0f2747;border-color:#0f2747;color:#fff}
+#go{width:100%;margin-top:18px;padding:14px;border:0;border-radius:14px;background:#0f2747;color:#fff;font-size:16px;font-weight:900}
+#go:disabled{opacity:.5}
+#msg{margin-top:12px;font-size:13.5px;font-weight:800;text-align:center;min-height:20px;color:#047857;white-space:pre-line}
+#msg.bad{color:#be123c}
+.done{text-align:center;padding:16px 0}.done .ic{font-size:46px}.done h2{margin:8px 0 4px;font-size:20px}
+.code{margin-top:14px;font-size:15px;font-weight:900;letter-spacing:.16em;color:#0f2747}
+a.go{display:block;margin-top:12px;padding:13px;border-radius:14px;background:#0f2747;color:#fff;font-weight:900;text-decoration:none}
+summary.sm{font-size:14px;font-weight:800;color:#334155;cursor:pointer}
+button.sub{width:100%;margin-top:12px;padding:12px;border:1.5px solid #dbe3ec;border-radius:12px;background:#f8fafc;font-size:15px;font-weight:800;color:#334155}
+#mmsg{margin-top:10px;font-size:13.5px;font-weight:800;color:#334155;text-align:left}
+#mmsg.bad{color:#be123c;text-align:center}
+#mmsg .cnt{background:#eef5ff;border-radius:12px;padding:11px 13px;font-size:14px;margin-bottom:10px}
+#mmsg .cnt span{color:#64748b;font-weight:700}
+#mmsg .it{display:flex;align-items:center;gap:10px;border-top:1px solid #eef2f7;padding:10px 2px;font-size:13.5px;font-weight:700}
+#mmsg .it div{flex:1}#mmsg .it span{color:#94a3b8;font-weight:600;font-size:12.5px}
+#mmsg em{font-style:normal;font-size:11.5px;padding:2px 7px;border-radius:999px;margin-left:5px}
+#mmsg em.ok{background:#dcfce7;color:#166534}#mmsg em.wait{background:#fef9c3;color:#854d0e}#mmsg em.no{background:#fee2e2;color:#991b1b}
+#mmsg .it a{padding:8px 12px;border-radius:10px;background:#0f2747;color:#fff;text-decoration:none;font-size:12.5px}
+.ver{text-align:center;color:#b6c0ce;font-size:11px;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="c" id="c">
+  <h1>조퇴 · 외출 신청</h1>
+  <p class="s">신청하면 선생님께 전달됩니다. 선생님이 승인해야 효력이 생겨요.</p>
+  <div class="warn">⚠️ <b>먼저 선생님과 이야기하세요.</b><br>조퇴·외출은 <b>미리 선생님과 상의하거나 보호자가 선생님께 전화로 말씀드린 경우에만</b> 승인됩니다. 미리 이야기하지 않은 신청은 <b>사유와 상관없이 거절</b>됩니다.</div>
+  <label class="chk"><input type="checkbox" id="ag"> 선생님과 미리 이야기했습니다</label>
+  <div class="row">
+    <div><label>학번</label><input id="no" inputmode="numeric" placeholder="1701"></div>
+    <div><label>이름</label><input id="nm" placeholder="홍길동"></div>
+  </div>
+  <label>무엇을 신청하나요?</label>
+  <div class="kind"><button type="button" id="k1" class="on">조퇴</button><button type="button" id="k2">외출</button></div>
+  <div class="row">
+    <div><label>나가는 시각</label><input id="st" type="time"></div>
+    <div><label>돌아오는 시각</label><input id="et" type="time"></div>
+  </div>
+  <label>사유</label><textarea id="rs" placeholder="예) 병원 진료"></textarea>
+  <label>확인번호 (직접 정하세요 · 4자리 이상)</label>
+  <input id="cd" maxlength="8" placeholder="예) 0513 · 나중에 내 내역을 볼 때 씁니다" style="text-transform:uppercase">
+  <label>이메일 (선택 · 넣어 두면 승인될 때 알림이 갑니다)</label>
+  <input id="em" type="email" inputmode="email" placeholder="student@school.kr">
+  <button id="go" type="button">신청 보내기</button>
+  <div id="msg"></div>
+  <div class="ver">신청 화면 2026-12-02 버전</div>
+</div>
+
+<div class="c" style="margin-top:14px">
+  <details>
+    <summary class="sm">내 조퇴·외출 내역 보기</summary>
+    <div class="row" style="margin-top:10px">
+      <div><label>학번</label><input id="mno" inputmode="numeric"></div>
+      <div><label>이름</label><input id="mnm"></div>
+    </div>
+    <label>확인번호 (신청할 때 내가 정한 번호)</label>
+    <input id="mcd" maxlength="8" style="text-transform:uppercase">
+    <button id="mgo" type="button" class="sub">내 내역 보기</button>
+    <div id="mmsg"></div>
+  </details>
+</div>
+
+<script>
+var kind = '조퇴';
+function g(i){ return document.getElementById(i); }
+function esc(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+async function call(path, data){
+  const r = await fetch(path, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data) });
+  const t = await r.text();
+  try { return JSON.parse(t); }
+  catch(e){ return { ok:false, error:'서버 응답 오류 ('+r.status+') ' + t.slice(0,120) }; }
+}
+g('k1').onclick = function(){ kind='조퇴'; g('k1').className='on'; g('k2').className=''; };
+g('k2').onclick = function(){ kind='외출'; g('k2').className='on'; g('k1').className=''; };
+
+g('go').onclick = async function(){
+  var no=g('no').value.trim(), nm=g('nm').value.trim(), rs=g('rs').value.trim(), cd=g('cd').value.trim().toUpperCase();
+  var m=g('msg'); m.className='';
+  if(!no||!nm){ m.className='bad'; m.textContent='학번과 이름을 적어 주세요.'; return; }
+  if(!rs){ m.className='bad'; m.textContent='사유를 적어 주세요.'; return; }
+  if(cd.length<4){ m.className='bad'; m.textContent='확인번호를 4자리 이상 직접 정해 주세요. 다음에 내 내역을 볼 때 씁니다.'; return; }
+  if(!g('ag').checked){ m.className='bad'; m.textContent='먼저 선생님과 이야기한 뒤, 위 칸에 체크해 주세요.'; return; }
+  g('go').disabled = true; m.textContent='보내는 중…';
+  try{
+    const r = await call('/api/ask', { no:no, name:nm, kind:kind, reason:rs, start:g('st').value, end:g('et').value, email:g('em').value.trim(), code:cd });
+    if (r && r.ok){
+      g('c').innerHTML = '<div class="done"><div class="ic">📨</div><h2>신청했습니다</h2>'
+        + '<p class="s">선생님이 승인하면 아래 버튼으로 바로 열 수 있어요.<br>교실에서 기다려 주세요.</p>'
+        + '<div class="code">내 확인번호 ' + esc(r.code||cd) + '</div>'
+        + (r.url ? '<a class="go" href="'+r.url+'">내 ' + kind + '증 열기</a>' : '')
+        + '<p class="s" style="margin-top:10px">이 화면을 닫아도 괜찮아요. 아래 <b>내 조퇴·외출 내역 보기</b>에서 학번·이름·확인번호로 다시 찾을 수 있습니다.</p></div>';
+    } else { g('go').disabled=false; m.className='bad'; m.textContent=(r&&r.error)||'보내지 못했습니다. 다시 눌러 주세요.'; }
+  } catch(e){ g('go').disabled=false; m.className='bad'; m.textContent='보내지 못했습니다: ' + (e && e.message ? e.message : '인터넷을 확인해 주세요.'); }
+};
+
+g('mgo').onclick = async function(){
+  var m=g('mmsg'); m.className=''; m.innerHTML='찾는 중…';
+  try{
+    const r = await call('/api/mine', { no:g('mno').value.trim(), name:g('mnm').value.trim(), code:g('mcd').value.trim() });
+    if(!r || !r.ok){ m.className='bad'; m.innerHTML=(r&&r.error)||'찾지 못했습니다.'; return; }
+    var h = '<div class="cnt">올해 조퇴 <b>'+r.early+'</b>번 · 외출 <b>'+r.out+'</b>번 <span>(모두 '+r.total+'번)</span></div>';
+    h += (r.list||[]).map(function(x){
+      var tag = x.state==='발급' ? '<em class="ok">승인</em>' : x.state==='신청' ? '<em class="wait">대기</em>' : x.state==='거절' ? '<em class="no">거절</em>' : '<em class="no">취소</em>';
+      var tm = (x.start||'') + (x.end ? ' ~ ' + x.end : '');
+      return '<div class="it"><div><b>'+esc(x.date)+'</b> · '+esc(x.kind)+' '+tag+'<br><span>'+esc(x.reason||'')+(tm?' · '+esc(tm):'')+'</span></div>'
+        + (x.url ? '<a href="'+x.url+'">열기</a>' : '') + '</div>';
+    }).join('');
+    m.innerHTML = h;
+  } catch(e){ m.className='bad'; m.innerHTML='찾지 못했습니다: ' + esc(e && e.message ? e.message : '인터넷을 확인해 주세요.'); }
+};
+</script>
+</body>
+</html>
